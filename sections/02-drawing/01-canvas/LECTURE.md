@@ -5,6 +5,8 @@ title: Canvasの基本的な使い方
 
 # 2-1 Canvasの基本的な使い方
 
+![Canvasの基本的な使い方](./images/00-thumbnail.svg)
+
 HTML5のCanvas APIを使って、図形を描画する基本的な方法を学びます。Canvas要素は、JavaScriptを使って動的にグラフィックスを描画できる領域を提供します。
 
 ## ファイルの用意

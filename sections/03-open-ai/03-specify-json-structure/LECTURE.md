@@ -5,6 +5,8 @@ title: JSONの構造を指定する
 
 # 3-3 JSONの構造を指定する
 
+![JSONの構造を指定する](./images/00-thumbnail.svg)
+
 OpenAI APIのレスポンスで返されるJSONの構造を指定する方法を学びます。
 
 ## ファイルの用意

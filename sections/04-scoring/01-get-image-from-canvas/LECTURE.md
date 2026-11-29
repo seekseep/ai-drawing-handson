@@ -5,6 +5,8 @@ title: Canvasから画像を取り出して送信する
 
 # 4-1 Canvasから画像を取り出して送信する
 
+![Canvasから画像を取り出して送信する](./images/00-thumbnail.svg)
+
 Canvasに描画した内容を画像として取り出し、OpenAI APIに送信する方法を学びます。
 
 ## ファイルの用意

@@ -5,6 +5,8 @@ title: Hello World
 
 # 1-1 Hello World
 
+![Hello World](./images/00-thumbnail.svg)
+
 プログラミングの学習のおきまりとして、まずは「Hello World」と表示してみましょう。
 
 ## ファイルの用意
