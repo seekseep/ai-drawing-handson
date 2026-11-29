@@ -1,10 +1,17 @@
-# OpenAI API を呼び出す
+---
+docs: true
+title: OpenAI API を呼び出す
+---
+
+# 3-1 OpenAI API を呼び出す
 
 ブラウザから直接OpenAI APIを呼び出す基本的な実装を学びます。
 
-**警告**: 本番環境では、APIキーをブラウザに直接埋め込むことは絶対に避けてください。この実装は学習目的のみです。
+:::danger
+本番環境では、APIキーをブラウザに直接埋め込むことは絶対に避けてください。この実装は学習目的のみです。
+:::
 
-# ファイルの用意
+## ファイルの用意
 
 次のように `index.html` と `main.js` の2つのファイルを作成してください。
 
@@ -32,24 +39,9 @@ OpenAI APIのChat Completions エンドポイントを使って、ユーザー�
 
 まず、OpenAI APIを使わずにUIの基本構造を作ります。
 
-**実装例**: [./examples/1/](./examples/1/)
+### 1. HTMLファイルを作成する
 
-### 1. HTMLファイルを作成する ([index.html](./examples/1/index.html))
-
-```html
-<html>
-  <head>
-    <title>OpenAI API を呼び出す</title>
-  </head>
-  <body>
-    <h1>OpenAI API を呼び出す</h1>
-    <textarea id="messageInput"></textarea>
-    <button id="sendButton">送信</button>
-    <div id="result"></div>
-    <script src="./main.js"></script>
-  </body>
-</html>
-```
+::diff{file="index.html" in="demos/ui"}
 
 #### HTMLの構成要素
 
@@ -57,27 +49,9 @@ OpenAI APIのChat Completions エンドポイントを使って、ユーザー�
 - `button#sendButton`: メッセージを送信するボタン
 - `div#result`: ユーザーとAIのメッセージを表示するエリア
 
-### 2. JavaScriptファイルを作成する ([main.js](./examples/1/main.js))
+### 2. JavaScriptファイルを作成する
 
-```javascript
-const messageInput = document.getElementById('messageInput');
-const sendButton = document.getElementById('sendButton');
-const resultText = document.getElementById('result');
-
-function appendResult(text) {
-  const p = document.createElement('p');
-  p.textContent = text;
-  resultText.appendChild(p);
-}
-
-sendButton.addEventListener('click', async () => {
-  const userMessage = messageInput.value;
-  appendResult('あなた:' + userMessage);
-
-  const aiMessage = "仮のメッセージ"
-  appendResult('AI:' + aiMessage);
-});
-```
+::diff{file="main.js" in="demos/ui"}
 
 #### コードの説明
 
@@ -95,59 +69,21 @@ sendButton.addEventListener('click', async () => {
 2. 送信ボタンをクリックすると、入力したメッセージが表示される
 3. 仮のAIメッセージ「仮のメッセージ」が表示される
 
+::preview[第1段階: APIを呼ばずに仮のメッセージを出す]{demo="ui" height="320"}
+
 ---
 
 ## 第2段階: OpenAI API統合
 
 第1段階で作成したUIに、実際のOpenAI APIを統合します。
 
-**実装例**: [./examples/2/](./examples/2/)
-
-### 1. HTMLファイル ([index.html](./examples/2/index.html))
+### 1. HTMLファイル
 
 HTMLは第1段階と同じです（変更なし）。
 
-### 2. JavaScriptファイルを更新する ([main.js](./examples/2/main.js))
+### 2. JavaScriptファイルを更新する
 
-```javascript
-const OPENAI_API_KEY = 'YOUR_API_KEY_HERE';
-
-const messageInput = document.getElementById('messageInput');
-const sendButton = document.getElementById('sendButton');
-const resultText = document.getElementById('result');
-
-function appendResult(text) {
-  const p = document.createElement('p');
-  p.textContent = text;
-  resultText.appendChild(p);
-}
-
-sendButton.addEventListener('click', async () => {
-  const userMessage = messageInput.value;
-  appendResult('あなた:' + userMessage);
-
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${OPENAI_API_KEY}`
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'user',
-          content: userMessage
-        }
-      ]
-    })
-  });
-
-  const data = await response.json();
-  const aiMessage = data.choices[0].message.content;
-  appendResult('AI:' + aiMessage);
-});
-```
+::diff{file="main.js" from="demos/ui"}
 
 #### 第1段階からの変更点
 
@@ -168,6 +104,14 @@ sendButton.addEventListener('click', async () => {
 3. テキストエリアにメッセージを入力して送信
 4. AIからの実際の返答が表示されることを確認
 
-## 次のステップ
+:::warning
+API キーを書き込んだファイルを、GitHub など人の見られる場所に置かないでください。この節のプレビューは API キーが必要なので、サイト上には置いていません。
+:::
 
-[次の章](../2-send-image/README.md)では、APIリクエストに画像を含める方法を学びます。
+## この節を終えたときのディレクトリ
+
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::

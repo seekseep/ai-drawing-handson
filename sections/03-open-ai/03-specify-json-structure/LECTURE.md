@@ -1,8 +1,13 @@
-# JSONの構造を指定する
+---
+docs: true
+title: JSONの構造を指定する
+---
+
+# 3-3 JSONの構造を指定する
 
 OpenAI APIのレスポンスで返されるJSONの構造を指定する方法を学びます。
 
-# ファイルの用意
+## ファイルの用意
 
 次のように `index.html`、`style.css`、`main.js` の3つのファイルを作成してください。
 
@@ -34,33 +39,9 @@ Structured Outputs機能を使って、AIが返すレスポンスのJSON構造�
 
 まず、OpenAI APIを使わずにUIの基本構造を作ります。
 
-**実装例**: [./examples/1/](./examples/1/)
+### 1. HTMLファイルを作成する
 
-### 1. HTMLファイルを作成する ([index.html](./examples/1/index.html))
-
-```html
-<html>
-  <head>
-    <title>JSONの構造を指定する</title>
-    <link rel="stylesheet" href="./style.css" />
-  </head>
-  <body>
-    <h1>JSONの構造を指定する</h1>
-    <div>
-      <input type="text" id="descriptionInput" placeholder="どんな人がいいか入力してください" />
-      <button id="generateButton">生成</button>
-    </div>
-    <div id="result">
-      <h2>生成されたプロフィール</h2>
-      <p>名前: <span id="name">-</span></p>
-      <p>年齢: <span id="age">-</span></p>
-      <p>出身地: <span id="hometown">-</span></p>
-      <p>好きなもの: <span id="favorites">-</span></p>
-    </div>
-    <script src="./main.js"></script>
-  </body>
-</html>
-```
+::diff{file="index.html" in="demos/ui"}
 
 #### HTMLの構成要素
 
@@ -68,35 +49,13 @@ Structured Outputs機能を使って、AIが返すレスポンスのJSON構造�
 - `button#generateButton`: プロフィール生成ボタン
 - `span#name`, `span#age`, `span#hometown`, `span#favorites`: 生成されたプロフィール情報を表示
 
-### 2. JavaScriptファイルを作成する ([main.js](./examples/1/main.js))
+### 2. CSSファイルを作成する
 
-```javascript
-const descriptionInput = document.getElementById('descriptionInput');
-const generateButton = document.getElementById('generateButton');
-const nameElement = document.getElementById('name');
-const ageElement = document.getElementById('age');
-const hometownElement = document.getElementById('hometown');
-const favoritesElement = document.getElementById('favorites');
+::diff{file="style.css" in="demos/ui"}
 
-function showResult(profile) {
-  nameElement.textContent = profile.name;
-  ageElement.textContent = profile.age;
-  hometownElement.textContent = profile.hometown;
-  favoritesElement.textContent = profile.favorites.join(', ');
-}
+### 3. JavaScriptファイルを作成する
 
-generateButton.addEventListener('click', () => {
-  // 仮のプロフィールデータ
-  const fakeProfile = {
-    name: '仮太郎',
-    age: 25,
-    hometown: '東京都',
-    favorites: ['読書', '映画', '旅行']
-  };
-
-  showResult(fakeProfile);
-});
-```
+::diff{file="main.js" in="demos/ui"}
 
 #### コードの説明
 
@@ -111,66 +70,21 @@ generateButton.addEventListener('click', () => {
 1. 入力欄とボタンが表示される
 2. 「生成」ボタンをクリックすると、仮のプロフィールが表示される
 
+::preview[第1段階: 仮のプロフィールを表示する]{demo="ui" height="380"}
+
 ---
 
 ## 第2段階: 普通のAPI呼び出し
 
 第1段階で作成したUIに、OpenAI APIを統合します。ただし、まだJSON構造は指定しません。
 
-**実装例**: [./examples/2/](./examples/2/)
-
-### 1. HTMLファイル ([index.html](./examples/2/index.html))
+### 1. HTMLファイル
 
 HTMLは第1段階と同じです（変更なし）。
 
-### 2. JavaScriptファイルを更新する ([main.js](./examples/2/main.js))
+### 2. JavaScriptファイルを更新する
 
-```javascript
-const OPENAI_API_KEY = 'YOUR_API_KEY_HERE';
-
-const descriptionInput = document.getElementById('descriptionInput');
-const generateButton = document.getElementById('generateButton');
-const nameElement = document.getElementById('name');
-const ageElement = document.getElementById('age');
-const hometownElement = document.getElementById('hometown');
-const favoritesElement = document.getElementById('favorites');
-
-function showResult(profile) {
-  nameElement.textContent = profile.name;
-  ageElement.textContent = profile.age;
-  hometownElement.textContent = profile.hometown;
-  favoritesElement.textContent = profile.favorites.join(', ');
-}
-
-generateButton.addEventListener('click', async () => {
-  const description = descriptionInput.value || 'ランダムな人';
-
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${OPENAI_API_KEY}`
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'user',
-          content: `${description}のプロフィール（名前、年齢、出身地、好きなもの）をJSON形式で生成してください`
-        }
-      ]
-    })
-  });
-
-  const data = await response.json();
-  const aiMessage = data.choices[0].message.content;
-
-  // JSONっぽい文字列をパースする（エラーが起きる可能性あり）
-  const result = JSON.parse(aiMessage);
-
-  showResult(result);
-});
-```
+::diff{file="main.js" in="demos/plain-json" from="demos/ui"}
 
 #### 第1段階からの変更点
 
@@ -204,90 +118,13 @@ generateButton.addEventListener('click', async () => {
 
 第2段階のコードに、Structured Outputs機能を追加して、確実に決まった構造のJSONを取得します。
 
-**実装例**: [./examples/3/](./examples/3/)
-
-### 1. HTMLファイル ([index.html](./examples/3/index.html))
+### 1. HTMLファイル
 
 HTMLは第1段階と同じです（変更なし）。
 
-### 2. JavaScriptファイルを更新する ([main.js](./examples/3/main.js))
+### 2. JavaScriptファイルを更新する
 
-```javascript
-const OPENAI_API_KEY = 'YOUR_API_KEY_HERE';
-
-const descriptionInput = document.getElementById('descriptionInput');
-const generateButton = document.getElementById('generateButton');
-const nameElement = document.getElementById('name');
-const ageElement = document.getElementById('age');
-const hometownElement = document.getElementById('hometown');
-const favoritesElement = document.getElementById('favorites');
-
-function showResult(profile) {
-  nameElement.textContent = profile.name;
-  ageElement.textContent = profile.age;
-  hometownElement.textContent = profile.hometown;
-  favoritesElement.textContent = profile.favorites.join(', ');
-}
-
-generateButton.addEventListener('click', async () => {
-  const description = descriptionInput.value || 'ランダムな人';
-
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${OPENAI_API_KEY}`
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'user',
-          content: `${description}のプロフィールを生成してください`
-        }
-      ],
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          name: 'person_profile',
-          strict: true,
-          schema: {
-            type: 'object',
-            properties: {
-              name: {
-                type: 'string',
-                description: '名前'
-              },
-              age: {
-                type: 'number',
-                description: '年齢'
-              },
-              hometown: {
-                type: 'string',
-                description: '出身地'
-              },
-              favorites: {
-                type: 'array',
-                description: '好きなもののリスト',
-                items: {
-                  type: 'string'
-                }
-              }
-            },
-            required: ['name', 'age', 'hometown', 'favorites'],
-            additionalProperties: false
-          }
-        }
-      }
-    })
-  });
-
-  const data = await response.json();
-  const result = JSON.parse(data.choices[0].message.content);
-
-  showResult(result);
-});
-```
+::diff{file="main.js" from="demos/plain-json"}
 
 #### 第2段階からの変更点
 
@@ -367,6 +204,10 @@ const result = JSON.parse(data.choices[0].message.content);
 4. **開発効率**: レスポンス処理のコードがシンプルになる
 5. **プロンプト簡略化**: 「JSON形式で」などの指示が不要
 
-## 次のステップ
+## この節を終えたときのディレクトリ
 
-[次の章](../4-get-image-from-canvas/README.md)では、これまでの知識を統合して、Canvasから画像を取り出してAPIに送信する完全な機能を実装します。
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::

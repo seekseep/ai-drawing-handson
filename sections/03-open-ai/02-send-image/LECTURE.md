@@ -1,8 +1,13 @@
-# 画像をリクエストに含む
+---
+docs: true
+title: 画像をリクエストに含む
+---
+
+# 3-2 画像をリクエストに含む
 
 OpenAI APIのリクエストに画像を含める方法を学びます。
 
-# ファイルの用意
+## ファイルの用意
 
 次のように `index.html`、`style.css`、`main.js`、そして画像ファイル（`dog.png`、`bird.png`、`fish.png`）を作成してください。
 
@@ -12,12 +17,20 @@ OpenAI APIのリクエストに画像を含める方法を学びます。
     ├── index.html
     ├── style.css
     ├── main.js
-    ├── dog.png
-    ├── bird.png
-    └── fish.png
+    └── assets
+        ├── dog.png
+        ├── bird.png
+        └── fish.png
 ```
 
-画像ファイルは、[docs/3-open-ai/assets/](../assets/) からコピーするか、自分で用意した画像を使用してください。
+画像ファイルは、次のボタンからダウンロードするか、自分で用意した画像を使用してください。
+
+::assets[画像をダウンロード]
+
+:::notice
+この節のページは、画像ファイルを `fetch` で読み込みます。`index.html` をダブルクリックで開く（アドレスが `file://` で始まる）と読み込みに失敗するので、
+VS Code の Live Server か `python3 -m http.server 8000` のような簡易サーバーから開いてください（[開発ツール](../../TOOLS.md)）。
+:::
 
 ## 何を作るか
 
@@ -36,61 +49,22 @@ OpenAI APIのリクエストに画像を含める方法を学びます。
 
 まず、OpenAI APIを使わずに画像クリックのUIを作ります。
 
-**実装例**: [./examples/1/](./examples/1/)
+### 1. HTMLファイルを作成する
 
-### 1. HTMLファイルを作成する ([index.html](./examples/1/index.html))
-
-```html
-<html>
-  <head>
-    <title>画像をリクエストに含む</title>
-    <link rel="stylesheet" href="./style.css" />
-  </head>
-  <body>
-    <h1>画像をリクエストに含む</h1>
-    <div>
-      <img id="dogImage" src="./dog.png" width="100" height="100" />
-      <img id="birdImage" src="./bird.png" width="100" height="100" />
-      <img id="fishImage" src="./fish.png" width="100" height="100" />
-    </div>
-    <div id="result">
-      <h2>AIのコメント</h2>
-      <p id="comment">画像をクリックしてください</p>
-    </div>
-    <script src="./main.js"></script>
-  </body>
-</html>
-```
+::diff{file="index.html" in="demos/ui"}
 
 #### HTMLの構成要素
 
 - `img#dogImage`, `img#birdImage`, `img#fishImage`: クリック可能な画像
 - `p#comment`: AIのコメントを表示するエリア
 
-### 2. JavaScriptファイルを作成する ([main.js](./examples/1/main.js))
+### 2. CSSファイルを作成する
 
-```javascript
-const dogImage = document.getElementById('dogImage');
-const birdImage = document.getElementById('birdImage');
-const fishImage = document.getElementById('fishImage');
-const resultElement = document.getElementById('comment');
+::diff{file="style.css" in="demos/ui"}
 
-function showResult(text) {
-  resultElement.textContent = text;
-}
+### 3. JavaScriptファイルを作成する
 
-dogImage.addEventListener('click', () => {
-  showResult('仮のコメント: これは犬の画像です');
-});
-
-birdImage.addEventListener('click', () => {
-  showResult('仮のコメント: これは鳥の画像です');
-});
-
-fishImage.addEventListener('click', () => {
-  showResult('仮のコメント: これは魚の画像です');
-});
-```
+::diff{file="main.js" in="demos/ui"}
 
 #### コードの説明
 
@@ -105,92 +79,21 @@ fishImage.addEventListener('click', () => {
 1. 3つの画像が表示される
 2. 各画像をクリックすると、対応する仮のコメントが表示される
 
+::preview[第1段階: 画像をクリックすると仮のコメントが出る]{demo="ui" height="480"}
+
 ---
 
 ## 第2段階: OpenAI API統合
 
 第1段階で作成したUIに、画像を含むOpenAI APIリクエストを統合します。
 
-**実装例**: [./examples/2/](./examples/2/)
-
-### 1. HTMLファイル ([index.html](./examples/2/index.html))
+### 1. HTMLファイル
 
 HTMLは第1段階と同じです（変更なし）。
 
-### 2. JavaScriptファイルを更新する ([main.js](./examples/2/main.js))
+### 2. JavaScriptファイルを更新する
 
-```javascript
-const OPENAI_API_KEY = 'YOUR_API_KEY_HERE';
-
-const dogImage = document.getElementById('dogImage');
-const birdImage = document.getElementById('birdImage');
-const fishImage = document.getElementById('fishImage');
-const resultElement = document.getElementById('comment');
-
-function showResult(text) {
-  resultElement.textContent = text;
-}
-
-async function convertImageToBase64(imageSrc) {
-  const response = await fetch(imageSrc);
-  const blob = await response.blob();
-
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function sendImageToAPI(imageElement) {
-  const base64Image = await convertImageToBase64(imageElement.src);
-
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${OPENAI_API_KEY}`
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'text',
-              text: 'この画像について説明してください'
-            },
-            {
-              type: 'image_url',
-              image_url: {
-                url: base64Image
-              }
-            }
-          ]
-        }
-      ]
-    })
-  });
-
-  const data = await response.json();
-  const aiMessage = data.choices[0].message.content;
-  showResult(aiMessage);
-}
-
-dogImage.addEventListener('click', () => {
-  sendImageToAPI(dogImage);
-});
-
-birdImage.addEventListener('click', () => {
-  sendImageToAPI(birdImage);
-});
-
-fishImage.addEventListener('click', () => {
-  sendImageToAPI(fishImage);
-});
-```
+::diff{file="main.js" from="demos/ui"}
 
 #### 第1段階からの変更点
 
@@ -270,6 +173,10 @@ content: [
 3. 画像をクリック
 4. AIからの実際の画像説明が表示されることを確認
 
-## 次のステップ
+## この節を終えたときのディレクトリ
 
-[次の章](../3-specify-json-structure/README.md)では、APIレスポンスのJSON構造を指定する方法を学びます。
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::

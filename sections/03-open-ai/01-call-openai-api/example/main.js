@@ -1,4 +1,4 @@
-const OPENAI_API_KEY = 'API_KEY';
+const OPENAI_API_KEY = 'YOUR_API_KEY_HERE';
 
 const messageInput = document.getElementById('messageInput');
 const sendButton = document.getElementById('sendButton');

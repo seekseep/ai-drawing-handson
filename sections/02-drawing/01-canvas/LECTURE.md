@@ -1,8 +1,13 @@
-# Canvasの基本的な使い方
+---
+docs: true
+title: Canvasの基本的な使い方
+---
+
+# 2-1 Canvasの基本的な使い方
 
 HTML5のCanvas APIを使って、図形を描画する基本的な方法を学びます。Canvas要素は、JavaScriptを使って動的にグラフィックスを描画できる領域を提供します。
 
-# ファイルの用意
+## ファイルの用意
 
 次のように `index.html`、`style.css`、`main.js` の3つのファイルを作成してください。
 
@@ -16,29 +21,15 @@ HTML5のCanvas APIを使って、図形を描画する基本的な方法を学�
 
 まず、HTMLファイルにCanvas要素を追加します。
 
-```html
-<html>
-  <head>
-    <link rel="stylesheet" href="./style.css" />
-  </head>
-  <body>
-    <canvas id="canvas" width="400" height="300"></canvas>
-    <script src="./main.js"></script>
-  </body>
-</html>
-```
+::diff{file="index.html"}
 
 Canvas要素には`width`と`height`属性で描画領域のサイズを指定します。この例では400x300ピクセルのキャンバスを作成しています。
 
 次に、スタイルシートでCanvasに枠線を追加します。
 
-```css
-canvas {
-  border: 1px solid #CCC;
-}
-```
+::diff{file="style.css"}
 
-# コンテキストの取得
+## コンテキストの取得
 
 Canvas上に描画を行うには、まず描画コンテキスト(2Dコンテキスト)を取得する必要があります。
 
@@ -49,7 +40,7 @@ const ctx = canvas.getContext('2d');
 
 `getContext('2d')`メソッドで2D描画用のコンテキストオブジェクトを取得します。このオブジェクトを通じて、さまざまな描画メソッドを呼び出すことができます。
 
-# 四角形=矩形の描画
+## 四角形=矩形の描画
 
 矩形(四角形)を描画するには、`fillRect()`メソッドを使用します。
 
@@ -64,7 +55,7 @@ ctx.fillRect(50, 50, 150, 100);
   - `x, y`: 左上の座標
   - `width, height`: 幅と高さ
 
-# 円の描画
+## 円の描画
 
 円を描画するには、パスを使用します。
 
@@ -87,7 +78,7 @@ arc の詳細については以下を参照してください。
 
 https://developer.mozilla.org/ja/docs/Web/API/CanvasRenderingContext2D/arc
 
-# 線の描画
+## 線の描画
 
 直線を描画するには、パスを使って始点と終点を指定します。
 
@@ -107,7 +98,7 @@ ctx.stroke();
 - `lineWidth`で線の太さを指定します
 - `stroke()`でパスを描画します
 
-## 複数の点をつないで線を描画
+### 複数の点をつないで線を描画
 
 `lineTo()`を複数回使うことで、複数の点をつないだ線を描画できます。
 
@@ -124,15 +115,19 @@ ctx.stroke();
 
 この例では、3つの点 `(50, 200)` → `(350, 200)` → `(200, 250)` をつないだ線が描画されます。`lineTo()`を追加するたびに、新しい点まで線が伸びていきます。
 
-## 完成例
+### 完成例
 
-[完成例](./examples/1/index.html)
+上記のコードをすべて組み合わせると、`main.js` は次のようになります。
 
-上記のコードをすべて組み合わせると、以下のような表示になります。
+::diff{file="main.js"}
 
-![Canvasの描画例](./examples/1/screenshot.png)
+ブラウザで開くと、以下のような表示になります。
 
-# まとめ
+::preview[四角形・円・線を描いたキャンバス]{height="360"}
+
+![Canvasの描画例](./images/screenshot.png)
+
+## まとめ
 
 この章では、Canvas APIの基本的な使い方を学びました:
 
@@ -142,3 +137,11 @@ ctx.stroke();
 - `moveTo()`、`lineTo()`、`stroke()`で線を描画
 
 これらの基本的な図形描画メソッドを組み合わせることで、より複雑な図形やグラフィックスを作成できます。
+
+## この節を終えたときのディレクトリ
+
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::

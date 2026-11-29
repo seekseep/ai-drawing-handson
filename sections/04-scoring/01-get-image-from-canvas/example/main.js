@@ -1,4 +1,4 @@
-const OPENAI_API_KEY = 'API_KEY';
+const OPENAI_API_KEY = 'YOUR_API_KEY_HERE';
 
 const canvas = document.getElementById('canvas');
 const clearButton = document.getElementById('clearButton');

@@ -1,10 +1,15 @@
-# Canvasから画像を取り出して送信する
+---
+docs: true
+title: Canvasから画像を取り出して送信する
+---
+
+# 4-1 Canvasから画像を取り出して送信する
 
 Canvasに描画した内容を画像として取り出し、OpenAI APIに送信する方法を学びます。
 
-# ファイルの用意
+## ファイルの用意
 
-次のように `index.html`、`style.css`、`main.js`、そして画像ファイル（`dog.png`、`bird.png`、`fish.png`）を作成してください。
+次のように `index.html`、`style.css`、`main.js`、そして画像ファイル（`dog.png`、`bird.png`、`fish.png`）を用意してください。
 
 ```
 ./works
@@ -12,23 +17,29 @@ Canvasに描画した内容を画像として取り出し、OpenAI APIに送信�
     ├── index.html
     ├── style.css
     ├── main.js
-    ├── dog.png
-    ├── bird.png
-    └── fish.png
+    └── assets
+        ├── dog.png
+        ├── bird.png
+        └── fish.png
 ```
 
 ファイルの準備方法は以下のいずれかを選んでください:
 
-1. **[docs/2-drawing/3-put-image/examples/1/](../../2-drawing/3-put-image/examples/1/) からコピーする**
-   - すべてのファイル（`index.html`、`style.css`、`main.js`）をコピーして、このセクションで必要な機能を追加していきます
-   - 画像ファイルは [docs/2-drawing/assets/](../../2-drawing/assets/) からコピーしてください
+1. **[画像をキャンバスに描く](../../02-drawing/03-put-image/LECTURE.md) を終えたときのファイルをダウンロードする**
+   - 次のボタンからダウンロードし、解凍してできる `put-image` フォルダの名前を `get-image-from-canvas` に変えて、このセクションで必要な機能を追加していきます
+   - 画像ファイルも `assets` フォルダに入っています
 
 2. **前の節で作成した自分のファイルを使用する**
-   - [docs/2-drawing/3-put-image](../../2-drawing/3-put-image/) の手順で作成した自分のファイルを `./works/get-image-from-canvas/` にコピーして使用できます
+   - [画像をキャンバスに描く](../../02-drawing/03-put-image/LECTURE.md) の手順で作成した自分のファイルを `./works/get-image-from-canvas/` にコピーして使用できます
 
-## 実装例
+:::download
+[画像をキャンバスに描くを終えたときのファイル](./start.zip)
+:::
 
-実装例: [./examples/1/](./examples/1/)
+:::notice
+画像を置いたキャンバスは、`index.html` をダブルクリックで開く（アドレスが `file://` で始まる）と画像として取り出せません（ブラウザが安全のために止めます）。
+VS Code の Live Server か `python3 -m http.server 8000` のような簡易サーバーから開いてください（[開発ツール](../../TOOLS.md)）。
+:::
 
 ## 何を作るか
 
@@ -36,180 +47,29 @@ Canvasに描画した内容を画像として取り出し、OpenAI APIに送信�
 
 ## 実装手順
 
-### 1. HTMLファイルを修正する ([index.html](./examples/1/index.html))
+### 1. HTMLファイルを修正する
 
 用意したHTMLファイルに、評価ボタンと結果表示エリアを追加します。
-
-```html
-<html>
-  <head>
-    <link rel="stylesheet" href="./style.css" />
-  </head>
-  <body>
-    <div>
-      <button id="clearButton">消す</button>
-      <input type="color" id="colorInput" value="#000000" />
-      <button id="evaluateButton">評価してもらう</button>
-    </div>
-    <div>
-      <img id="dogImage" src="./dog.png" width="100" height="100" />
-      <img id="birdImage" src="./bird.png" width="100" height="100" />
-      <img id="fishImage" src="./fish.png" width="100" height="100" />
-    </div>
-    <canvas id="canvas" width="400" height="300"></canvas>
-    <div id="result">
-      <h2>評価結果</h2>
-      <p>スコア: <span id="score">-</span></p>
-      <p>コメント: <span id="comment">-</span></p>
-    </div>
-    <script src="./main.js"></script>
-  </body>
-</html>
-```
 
 **変更点:**
 - 「評価してもらう」ボタンを追加
 - 評価結果を表示するエリア（`#result`）を追加
 
-### 2. JavaScriptファイルを修正する ([main.js](./examples/1/main.js))
+::diff{file="index.html"}
+
+### 2. JavaScriptファイルを修正する
 
 用意したJavaScriptファイルに、評価機能を追加します。
 
-```javascript
-const canvas = document.getElementById('canvas');
-const clearButton = document.getElementById('clearButton');
-const colorInput = document.getElementById('colorInput');
-const dogImage = document.getElementById('dogImage');
-const birdImage = document.getElementById('birdImage');
-const fishImage = document.getElementById('fishImage');
-const evaluateButton = document.getElementById('evaluateButton');
-const scoreElement = document.getElementById('score');
-const commentElement = document.getElementById('comment');
-
-let drawing = false;
-
-canvas.addEventListener('mousedown', (e) => {
-  drawing = true;
-  const ctx = canvas.getContext('2d');
-  ctx.beginPath();
-  ctx.moveTo(e.offsetX, e.offsetY);
-});
-
-canvas.addEventListener('mousemove', (e) => {
-  if (!drawing) return;
-
-  const color = colorInput.value;
-
-  const ctx = canvas.getContext('2d');
-  ctx.lineTo(e.offsetX, e.offsetY);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-});
-
-canvas.addEventListener('mouseup', () => {
-  drawing = false;
-});
-
-canvas.addEventListener('mouseleave', () => {
-  drawing = false;
-});
-
-clearButton.addEventListener('click', () => {
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-});
-
-birdImage.addEventListener('click', () => {
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(birdImage, 0, 0, 400, 300);
-});
-
-dogImage.addEventListener('click', () => {
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(dogImage, 0, 0, 400, 300);
-});
-
-fishImage.addEventListener('click', () => {
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(fishImage, 0, 0, 400, 300);
-});
-
-evaluateButton.addEventListener('click', async () => {
-  console.log('評価ボタンがクリックされました');
-
-  const apiKey = 'YOUR_API_KEY_HERE';
-
-  const imageDataUrl = canvas.toDataURL('image/png');
-
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      messages: [
-        {
-          role: 'user',
-          content: [
-            {
-              type: 'text',
-              text: 'この絵を評価してください'
-            },
-            {
-              type: 'image_url',
-              image_url: {
-                url: imageDataUrl
-              }
-            }
-          ]
-        }
-      ],
-      response_format: {
-        type: 'json_schema',
-        json_schema: {
-          name: 'image_evaluation',
-          strict: true,
-          schema: {
-            type: 'object',
-            properties: {
-              score: {
-                type: 'number',
-                description: '絵の評価スコア (0-100)'
-              },
-              comment: {
-                type: 'string',
-                description: '評価コメント'
-              }
-            },
-            required: ['score', 'comment'],
-            additionalProperties: false
-          }
-        }
-      }
-    })
-  });
-
-  const data = await response.json();
-  console.log('レスポンス:', data);
-
-  const result = JSON.parse(data.choices[0].message.content);
-  console.log('評価スコア:', result.score);
-  console.log('コメント:', result.comment);
-
-  scoreElement.textContent = result.score;
-  commentElement.textContent = result.comment;
-});
-```
-
 **追加した機能:**
+- `OPENAI_API_KEY`: APIキーの定数を追加
 - `evaluateButton`: 評価ボタンの要素を取得
 - `scoreElement` / `commentElement`: 評価結果を表示する要素を取得
 - **Canvasから画像を取得**: `canvas.toDataURL('image/png')` でBase64形式の画像データを取得
 - **JSON構造を指定**: `response_format` で `score` と `comment` を持つJSONを要求
 - **結果を表示**: 受け取った `score` と `comment` を画面に表示
+
+::diff{file="main.js"}
 
 ### コードの説明
 
@@ -261,10 +121,13 @@ APIから返された評価結果を画面に表示します。
 
 ## 動作確認
 
-1. ブラウザでHTMLファイルを開く
-2. Canvasに絵を描くか、サンプル画像をクリックして配置
-3. 「評価してもらう」ボタンをクリック
-4. 評価結果（スコアとコメント）が画面に表示されることを確認
+1. `OPENAI_API_KEY`を実際のAPIキーに置き換える
+2. ブラウザでHTMLファイルを開く
+3. Canvasに絵を描くか、サンプル画像をクリックして配置
+4. 「評価してもらう」ボタンをクリック
+5. 評価結果（スコアとコメント）が画面に表示されることを確認
+
+この節のプレビューは API キーが必要なので、サイト上には置いていません。
 
 ## まとめ
 
@@ -274,3 +137,11 @@ APIから返された評価結果を画面に表示します。
 - OpenAI APIにBase64画像を送信
 - Structured Outputsで構造化されたJSON（score/comment）を取得
 - 画面に評価結果を表示
+
+## この節を終えたときのディレクトリ
+
+::tree
+
+:::download
+[この節を終えたときのファイル](./project.zip)
+:::
