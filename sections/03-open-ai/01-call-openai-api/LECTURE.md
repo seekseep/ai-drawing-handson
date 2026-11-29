@@ -93,9 +93,14 @@ HTMLは第1段階と同じです（変更なし）。
    - メソッド: POST
    - AuthorizationヘッダーにAPIキーを設定
 3. **リクエストボディ**:
-   - `model`: 使用するモデル（`gpt-4o-mini`）
+   - `model`: 使用するモデル（`gpt-6-luna`）
    - `messages`: ユーザーが入力したメッセージを送信
 4. **レスポンスの処理**: 仮のメッセージの代わりに、APIからの実際の返答を表示
+
+:::notice
+OpenAI のモデルは、新しいものが出ると古いものが使えなくなることがあります。`model` に書いたモデルでエラーが返るときは、
+[モデルの一覧](https://developers.openai.com/api/docs/models) と [廃止予定の一覧](https://developers.openai.com/api/docs/deprecations) で、いま使えるモデルを確かめてください。
+:::
 
 ### 動作確認
 
