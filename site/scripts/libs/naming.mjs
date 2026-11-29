@@ -53,7 +53,7 @@ export function zipBasenameFor(sec, lec) {
  * （ゲームなら `game`、URL 生成ツールなら `url-generator` など）。どの節の ZIP を展開しても同じ名前になるので、
  * 前の節のフォルダに上書き展開して育てていける。::tree のエディタの題・`::assets` の「どこに置くか」の文にも使う。
  */
-export const EXAMPLE_ZIP_ROOT = 'game';
+export const EXAMPLE_ZIP_ROOT = 'drawing';
 
 /**
  * project 方式の配布 ZIP の中のルートフォルダ名（`<sec>-<lec>`）。どの節の ZIP を展開しても名前がぶつからない。

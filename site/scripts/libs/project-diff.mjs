@@ -17,6 +17,9 @@
  *       見出しを「`...` が作られる／が変わる／が消える」にして、手で書く手順と見分けられるようにする。
  *   ::diff{file="..." context="5"}      … 変更の前後に何行出すか（既定 3）。
  *   ::diff{file="..." from="none"}     … 比べる相手を持たない（全部の行が `+`）。
+ *   ::diff{file="..." in="demos/<name>"}   … この節の example/ ではなく demos/<name>/ のファイルを出す。
+ *       1 つの節の中で段階を踏んで作るとき、途中の段階を demos/ に置いて段階ごとの差分を見せる。
+ *   ::diff{file="..." from="demos/<name>"} … この節の demos/<name>/ の同じファイルと比べる（前の段階との差分）。
  *
  *   ::tree
  *     … この節を終えたときのプロジェクトのディレクトリツリー。前の節と比べて
@@ -121,14 +124,24 @@ export async function buildDiffBlock({ lectureRel, attrs, label, where, headingL
   const file = example && !given.startsWith('example/') ? `example/${given}` : given;
   const shown = example ? file.replace(/^example\//, '') : file;
   const fromFile = attrs.fromFile && example && !String(attrs.fromFile).startsWith('example/') ? `example/${attrs.fromFile}` : attrs.fromFile;
-  const baseRel = baseLectureOf(lectureRel, attrs.from);
-  const current = await readOrNull(path.join(ROOT, ...lectureRel.split('/'), ...file.split('/')));
+  // in="demos/<name>" / from="demos/<name>" … 節の中の途中の段階（demos/<name>/ に ZIP の中と同じ並びで置く）
+  const demoDir = (v) => (/^demos\/[\w-]+$/.test(String(v ?? '')) ? `${lectureRel}/${v}` : null);
+  const inDemo = demoDir(attrs.in);
+  const fromDemo = demoDir(attrs.from);
+  const baseRel = fromDemo ? null : baseLectureOf(lectureRel, attrs.from);
+  const current = await readOrNull(
+    inDemo
+      ? path.join(ROOT, ...inDemo.split('/'), ...shown.split('/'))
+      : path.join(ROOT, ...lectureRel.split('/'), ...file.split('/')),
+  );
   const previous =
     attrs.base === 'generated'
       ? await readOrNull(path.join(ROOT, ...lectureRel.split('/'), 'generated', ...file.split('/')))
-      : baseRel
-        ? await readOrNull(path.join(ROOT, ...baseRel.split('/'), ...String(fromFile ?? file).split('/')))
-        : null;
+      : fromDemo
+        ? await readOrNull(path.join(ROOT, ...fromDemo.split('/'), ...String(fromFile ?? file).replace(/^example\//, '').split('/')))
+        : baseRel
+          ? await readOrNull(path.join(ROOT, ...baseRel.split('/'), ...String(fromFile ?? file).split('/')))
+          : null;
   if (current === null && previous === null) {
     console.warn(`[sentinels] ::diff file not found: ${file} in ${where} (skipped)`);
     return null;

@@ -40,7 +40,8 @@ import path from 'node:path';
 
 import { walkFiles } from './fs-walk.mjs';
 import { ROOT } from './paths.mjs';
-import { EXAMPLE_ZIP_ROOT, assetsDownloadUrlFor, downloadUrlFor, previewUrlFor } from './naming.mjs';
+import { assetsDownloadUrlFor, downloadUrlFor, previewUrlFor } from './naming.mjs';
+import { exampleZipRootOf } from './lectures.mjs';
 import { buildDiffBlock, buildTreeBlock } from './project-diff.mjs';
 import { expandSheetSentinels } from './sheets.mjs';
 import { expandDebugSentinels } from './debugdemo.mjs';
@@ -164,7 +165,7 @@ async function buildAssetsBlock({ exampleAbs, sec, lec, base, label }) {
     `<span class="download-button__label">${label || '素材をダウンロード'}</span>` +
     `</a>` +
     `<p class="assets-download__files">中身（${files.length} ファイル）: ${list}` +
-    `<br />解凍してできる <code>assets/</code> を <code>${EXAMPLE_ZIP_ROOT}/</code> の中に置いてください。` +
+    `<br />解凍してできる <code>assets/</code> を <code>${exampleZipRootOf(`sections/${sec}/${lec}`)}/</code> の中に置いてください。` +
     `</p>` +
     `</div>`
   );

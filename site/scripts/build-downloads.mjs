@@ -6,7 +6,7 @@
  *
  * ── A. example 方式（静的ブラウザアプリ。`<lec>/example/index.html` を持つ）
  *   中身: example/ 配下すべて（作業ツリー直読み。git 追跡は問わない）。
- *   ZIP 内のルートフォルダは常に libs/naming.mjs の EXAMPLE_ZIP_ROOT（既定 `game/`。題材に合わせて変える）。
+ *   ZIP 内のルートフォルダは libs/lectures.mjs の exampleZipRootOf（この教材では節の名前。`draw-line/` など）。
  *   どの節を解凍しても同じ名前になるので、前の節のフォルダに上書き展開すればそのまま育てていける。
  *   加えて `example/assets/` を持つレクチャーは、素材だけの
  *   `<sec>-<lec>-assets.zip`（ルートフォルダは `assets/`）も出す。

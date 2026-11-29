@@ -30,6 +30,25 @@ const NUMBERED = /^\d\d-/;
  */
 const PREVIOUS_ACROSS_CHAPTERS = true;
 
+/**
+ * 「前の節」を節ごとに決める表。null なら上の決まり（直前のプロジェクトを持つ節）でたどる。
+ * 表にすると、表に無い節は「前」を持たない（::diff は全部の行が `+`、::tree は印なし、./start.zip は差し替えない）。
+ *
+ * この教材は節ごとに works/<節の名前>/ に新しいフォルダを作って進める。前の節のファイルを引き継ぐのは
+ * お絵かきアプリ（線を描く → 画像を置く → 採点する）だけなので、その節だけを書く。
+ */
+const PREVIOUS_LECTURES = new Map([
+  ['sections/02-drawing/03-put-image', 'sections/02-drawing/02-draw-line'],
+  ['sections/04-scoring/01-get-image-from-canvas', 'sections/02-drawing/03-put-image'],
+]);
+
+/**
+ * example 方式の配布 ZIP の中のルートフォルダ名を節ごとに変えるか。true なら節のディレクトリ名から
+ * 番号を除いた名前（`02-draw-line` → `draw-line`）にする。本文の「works/<節の名前>/ を作る」とそろえるため。
+ * false なら naming.mjs の EXAMPLE_ZIP_ROOT（どの節も同じ名前）。
+ */
+const ZIP_ROOT_PER_LECTURE = true;
+
 function exists(abs) {
   try {
     statSync(abs);
@@ -80,7 +99,9 @@ export function isExampleLecture(lectureRel) {
  */
 export function exampleZipRootOf(lectureRel) {
   const browserApp = exists(path.join(ROOT, ...exampleDirOf(lectureRel).split('/'), 'index.html'));
-  return browserApp ? EXAMPLE_ZIP_ROOT : parseLectureRel(lectureRel).lec;
+  const { lec } = parseLectureRel(lectureRel);
+  if (!browserApp) return lec;
+  return ZIP_ROOT_PER_LECTURE ? lec.replace(NUMBERED, '') : EXAMPLE_ZIP_ROOT;
 }
 
 /** プロジェクトを持つレクチャーだけを順に返す。 */
@@ -93,6 +114,7 @@ export function listProjectLectures() {
  * 既定では章をまたいでたどる（PREVIOUS_ACROSS_CHAPTERS）。
  */
 export function previousProjectLecture(lectureRel) {
+  if (PREVIOUS_LECTURES) return PREVIOUS_LECTURES.get(lectureRel) ?? null;
   const all = listLectures();
   const i = all.indexOf(lectureRel);
   const chapter = (rel) => rel.split('/').slice(0, 2).join('/');
