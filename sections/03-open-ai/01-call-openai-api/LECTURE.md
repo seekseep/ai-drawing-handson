@@ -5,6 +5,8 @@ title: OpenAI API を呼び出す
 
 # 3-1 OpenAI API を呼び出す
 
+![OpenAI API を呼び出す](./images/00-thumbnail.svg)
+
 ブラウザから直接OpenAI APIを呼び出す基本的な実装を学びます。
 
 :::danger
