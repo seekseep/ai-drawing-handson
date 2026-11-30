@@ -187,8 +187,8 @@ export default defineConfig({
         { label: '第2章 お絵かきアプリ', items: [{ autogenerate: { directory: '02-drawing' } }] },
         { label: '第3章 OpenAI API の利用', items: [{ autogenerate: { directory: '03-open-ai' } }] },
         { label: '第4章 お絵かきの採点', items: [{ autogenerate: { directory: '04-scoring' } }] },
-        // 過去のハンズオンの一覧（sections/PAST-HANDSON.md）。章を足したら、この上に足す。
-        { label: '過去のハンズオン', link: '/past-handson/' },
+        // その他のハンズオンの一覧（sections/PAST-HANDSON.md）。章を足したら、この上に足す。
+        { label: 'その他のハンズオン', link: '/past-handson/' },
       ],
       editLink: {
         baseUrl: `${repoUrl}/edit/main/`,
