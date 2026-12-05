@@ -2,6 +2,8 @@
   "title": "AIお絵描きハンズオン",
   "description": "HTML・CSS・JavaScript と Canvas でお絵描きアプリを作り、OpenAI API で絵を採点する",
   "category": "ai",
+  "level": 2,
+  "audience": "HTML と JavaScript を少し書いたことがあり、AI の API を使ってみたい人",
   "tags": [],
   "publishedAt": "2025-12-08",
   "visibility": "public",
