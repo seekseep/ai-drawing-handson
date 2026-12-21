@@ -134,7 +134,7 @@ sequenceDiagram
     Blob-->>Func: Blob オブジェクト<br/>(画像のバイナリデータ)
     Func->>Reader: new FileReader()
     Func->>Reader: readAsDataURL(blob)
-    Reader-->>Func: Data URL<br/>(data:image/png;base64,iVBORw0KG...)
+    Reader-->>Func: Data URL<br/>(data:image/png#59;base64,iVBORw0KG...)
     Func-->>User: Base64エンコードされた画像データ
 ```
 

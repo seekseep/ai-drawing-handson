@@ -5,6 +5,7 @@
 AIお絵描きハンズオンの教材。HTML・CSS・JavaScript の基本から、Canvas でお絵描きアプリを作り、
 ブラウザから OpenAI API を呼んで、描いた絵を採点してもらうところまでを進める。
 handson-builder スキルの骨格（`sections/` ＋ Starlight の `site/`）を使っている。
+サイトの部品と、`sections/` をページにする処理は、パッケージ [handson-kit](https://github.com/seekseep/handson-kit) にある。
 
 - 対象: プログラミング初心者。テキストエディタとブラウザだけで進める
 - スタック: 静的ブラウザ（ビルド・パッケージ管理なし。ライブラリも使わない）。`index.html` をブラウザで開くだけで動く
@@ -28,9 +29,9 @@ handson-builder スキルの骨格（`sections/` ＋ Starlight の `site/`）を
   `demos/<name>/`（`step-1`・`step-2`・`ui`・`plain-json` など）に置く。最後の段階が `example/`
 - 本文は `LECTURE.md`（`docs: true`）。章の直下には README を置かない
 - 学習者は節ごとに `works/<節の名前>/`（`works/draw-line/` など）を作って進める。
-  そのため配布 ZIP の中のフォルダ名も節の名前から番号を除いたもの（`site/scripts/libs/lectures.mjs` の `ZIP_ROOT_PER_LECTURE`）
+  そのため配布 ZIP の中のフォルダ名も節の名前から番号を除いたもの（`site/astro.config.mjs` の `zipRootPerLecture`）
 - 前の節のファイルを引き継ぐのは、お絵かきアプリの 3 節（`02-drawing/02-draw-line` → `02-drawing/03-put-image` →
-  `04-scoring/01-get-image-from-canvas`）だけ。「前の節」は `site/scripts/libs/lectures.mjs` の `PREVIOUS_LECTURES` に書く。
+  `04-scoring/01-get-image-from-canvas`）だけ。「前の節」は `site/astro.config.mjs` の `previousLectures` に書く。
   表に無い節は前の節を持たない（`::diff` は全部の行が `+`、`::tree` は印なし）
 - 画面写真・GIF は節の `images/` に置く
 
@@ -50,7 +51,7 @@ handson-builder スキルの骨格（`sections/` ＋ Starlight の `site/`）を
 書き方の一覧は handson-builder の `references/conventions.md`。よく使うもの:
 
 - コードは `::diff{file="main.js"}` で示す。前の節（無ければ全部の行が `+`）の同じファイルとの差分を実ファイルから生成する
-  （`site/scripts/libs/project-diff.mjs`）。本文にコードを手で二重に書かない
+  （handson-kit がする）。本文にコードを手で二重に書かない
   - 節の中の途中の段階は `::diff{file="main.js" in="demos/step-1"}`（その段階のファイル）と
     `::diff{file="main.js" in="demos/step-2" from="demos/step-1"}`（前の段階との差分）で出す。最後の段階は
     `::diff{file="main.js" from="demos/step-2"}`
@@ -78,7 +79,7 @@ handson-builder スキルの骨格（`sections/` ＋ Starlight の `site/`）を
 ```sh
 cd site
 pnpm install
-pnpm run dev      # http://localhost:4321（predev で previews / sync / downloads が走る）
+pnpm run dev      # http://localhost:4321（sections/ の変更もすぐ出る）
 pnpm run build    # 本番ビルド
 ```
 
@@ -87,7 +88,7 @@ pnpm run build    # 本番ビルド
 
 ## サイトへの公開ルール
 
-- frontmatter に `docs: true` を持つマークダウンだけが `site/scripts/sync-lectures.mjs` に拾われる
+- frontmatter に `docs: true` を持つマークダウンだけがサイトに載る
 - 文章は必ず `sections/` 側に書く。`site/src/content/docs/` は自動生成なので直接編集しない
-- 相対リンクは sync スクリプトが自動変換する（他の節 → サイト内 URL、ソースコード → GitHub blob、
+- 相対リンクは handson-kit が自動変換する（他の節 → サイト内 URL、ソースコード → GitHub blob、
   画像 → GitHub raw、`./project.zip` → その節の ZIP、`./start.zip` → 前の節の ZIP）
